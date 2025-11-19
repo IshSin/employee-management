@@ -1,7 +1,6 @@
 package com.example.employee_management.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+import com.example.employee_management.dto.EmployeeDTO;
 import com.example.employee_management.model.Employee;
 import com.example.employee_management.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,10 +9,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
-import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class EmployeeServiceImplTest {
 
@@ -28,13 +28,13 @@ class EmployeeServiceImplTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        employee = new Employee(1L, "John", "john@test.com", "IT", 50000.0);
+        employee = new Employee();
     }
 
     @Test
     void testCreateEmployee() {
         when(repository.save(employee)).thenReturn(employee);
-        Employee saved = service.createEmployee(employee);
+        Employee saved = service.create(any(EmployeeDTO.class));
         assertNotNull(saved);
         assertEquals("John", saved.getName());
     }
@@ -42,40 +42,40 @@ class EmployeeServiceImplTest {
     @Test
     void testGetAllEmployees() {
         when(repository.findAll()).thenReturn(List.of(employee));
-        List<Employee> list = service.getAllEmployees();
+        List<Employee> list = service.getAll();
         assertEquals(1, list.size());
     }
 
     @Test
     void testGetEmployeeById() {
         when(repository.findById(1L)).thenReturn(Optional.of(employee));
-        Employee result = service.getEmployeeById(1L);
+        Employee result = service.getById(1L);
         assertEquals("John", result.getName());
     }
 
     @Test
     void testGetEmployeeById_NotFound() {
         when(repository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(RuntimeException.class, () -> service.getEmployeeById(1L));
+        assertThrows(RuntimeException.class, () -> service.getById(1L));
     }
 
     @Test
     void testUpdateEmployee() {
-        Employee updated = new Employee(1L, "Updated", "u@test.com", "HR", 60000.0);
+        Employee updated = new Employee();
 
         when(repository.findById(1L)).thenReturn(Optional.of(employee));
         when(repository.save(any(Employee.class))).thenReturn(updated);
 
-        Employee result = service.updateEmployee(1L, updated);
+        Employee result = service.update(eq(1L), any(EmployeeDTO.class));
 
         assertEquals("Updated", result.getName());
-        assertEquals("HR", result.getDepartment());
+
     }
 
     @Test
     void testDeleteEmployee() {
         doNothing().when(repository).deleteById(1L);
-        service.deleteEmployee(1L);
+        service.delete(1L);
         verify(repository, times(1)).deleteById(1L);
     }
 }

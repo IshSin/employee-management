@@ -1,17 +1,19 @@
 package com.example.employee_management.service;
 
+import com.example.employee_management.dto.EmployeeDTO;
 import com.example.employee_management.model.Employee;
 
 import java.util.List;
 
 public interface EmployeeService {
-    Employee createEmployee(Employee employee);
 
-    List<Employee> getAllEmployees();
+    Employee create(EmployeeDTO dto);
 
-    Employee getEmployeeById(Long id);
+    Employee getById(Long id);
 
-    Employee updateEmployee(Long id, Employee employee);
+    List<Employee> getAll();
 
-    void deleteEmployee(Long id);
+    Employee update(Long id, EmployeeDTO dto);
+
+    void delete(Long id);
 }
